@@ -519,3 +519,172 @@ document.querySelector(".sidebar-header").append(
     const result = await Notification.requestPermission();
     status("chatStatus", result === "granted" ? "Notifications enabled." : "Notifications are blocked.");
   }));
+
+/* ---------- Audio / video calls (WebRTC) ---------- */
+const rtcConfig = { iceServers: [{ urls: "stun:stun.l.google.com:19302" }] };
+let call = null;      // { ref, pc, stream, stop, timer }
+let stopIncoming = null;
+
+const overlay = document.createElement("div");
+overlay.className = "call-screen hidden";
+overlay.innerHTML = `<p></p><video class="remote" autoplay playsinline></video>
+<video class="local" autoplay playsinline muted></video><div></div>`;
+document.body.append(overlay);
+const [callText, remoteVideo, localVideo, callButtons] = overlay.children;
+
+function callButton(text, run, extra = "") {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "call-btn " + extra;
+  button.textContent = text;
+  button.onclick = run;
+  return button;
+}
+
+function showCall(text, ...buttons) {
+  callText.textContent = text;
+  callButtons.replaceChildren(...buttons);
+  overlay.classList.remove("hidden");
+}
+
+function endCall(notifyOther = true) {
+  if (!call) return;
+  const old = call;
+  call = null;
+  clearTimeout(old.timer);
+  old.stop?.();
+  old.stream?.getTracks().forEach((track) => track.stop());
+  old.pc?.close();
+  remoteVideo.srcObject = localVideo.srcObject = null;
+  overlay.classList.add("hidden");
+  if (notifyOther && old.ref) updateDoc(old.ref, { status: "ended" }).catch(console.error);
+}
+
+async function prepare(current, video) {
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video });
+  if (call !== current) {
+    stream.getTracks().forEach((track) => track.stop());
+    return false;
+  }
+  current.stream = localVideo.srcObject = stream;
+  const pc = current.pc = new RTCPeerConnection(rtcConfig);
+  stream.getTracks().forEach((track) => pc.addTrack(track, stream));
+  pc.ontrack = (event) => { remoteVideo.srcObject = event.streams[0]; };
+  pc.onconnectionstatechange = () => {
+    if (call !== current) return;
+    if (pc.connectionState === "connected") {
+      clearTimeout(current.timer);
+      callText.textContent = "Connected";
+    }
+    if (pc.connectionState === "failed") {
+      endCall();
+      alert("Call failed. Your network may be blocking the connection.");
+    }
+  };
+  return true;
+}
+
+// wait until network candidates are added to the description
+function gathered(pc) {
+  return new Promise((resolve) => {
+    if (pc.iceGatheringState === "complete") return resolve();
+    pc.addEventListener("icegatheringstatechange", () => pc.iceGatheringState === "complete" && resolve());
+    setTimeout(resolve, 3000);
+  });
+}
+
+function inCallButtons() {
+  const mute = callButton("Mute", () => {
+    const track = call?.stream?.getAudioTracks()[0];
+    if (!track) return;
+    track.enabled = !track.enabled;
+    mute.textContent = track.enabled ? "Mute" : "Unmute";
+  });
+  return [mute, callButton("End call", () => endCall(), "red")];
+}
+
+function watch(current) {
+  current.stop = onSnapshot(current.ref, async (snap) => {
+    const data = snap.data();
+    if (call !== current || !data) return;
+    if (data.status === "ended") return endCall(false);
+    if (data.answer && data.from === me.uid && !current.pc.currentRemoteDescription) {
+      callText.textContent = "Connecting...";
+      await current.pc.setRemoteDescription(data.answer);
+    }
+  }, console.error);
+}
+
+async function startCall(video) {
+  if (!activeChat) return alert("Open a chat first.");
+  if (call) return;
+  const { id, otherId } = activeChat;
+  const current = call = {};
+  showCall("Calling " + $("chatTitle").textContent + "...", ...inCallButtons());
+  try {
+    if (!(await prepare(current, video))) return;
+    await current.pc.setLocalDescription(await current.pc.createOffer());
+    await gathered(current.pc);
+    if (call !== current) return;
+    const ref = doc(collection(db, "calls"));
+    await setDoc(ref, {
+      chatId: id, from: me.uid, to: otherId, fromName: myName, video,
+      offer: current.pc.localDescription.toJSON(), status: "ringing", createdAt: serverTimestamp()
+    });
+    if (call !== current) return updateDoc(ref, { status: "ended" });
+    current.ref = ref;
+    watch(current);
+    current.timer = setTimeout(() => { endCall(); alert("No answer."); }, 45000);
+  } catch (error) {
+    endCall();
+    alert("Could not start the call: " + error.message);
+  }
+}
+
+function incoming(ref, data) {
+  if (call) {
+    if (call.ref?.id !== ref.id) updateDoc(ref, { status: "ended" }).catch(console.error);
+    return;
+  }
+  const current = call = { ref };
+  const accept = callButton("Accept", async () => {
+    showCall("Connecting...", ...inCallButtons());
+    try {
+      if (!(await prepare(current, data.video))) return;
+      await current.pc.setRemoteDescription(data.offer);
+      await current.pc.setLocalDescription(await current.pc.createAnswer());
+      await gathered(current.pc);
+      if (call !== current) return;
+      await updateDoc(ref, { answer: current.pc.localDescription.toJSON(), status: "accepted" });
+    } catch (error) {
+      endCall();
+      alert("Could not answer the call: " + error.message);
+    }
+  }, "green");
+  showCall(`${data.fromName} - incoming ${data.video ? "video" : "audio"} call`,
+    accept, callButton("Decline", () => endCall(), "red"));
+  watch(current);
+  navigator.vibrate?.([500, 300, 500]);
+}
+
+onAuthStateChanged(auth, (user) => {
+  stopIncoming?.();
+  endCall(false);
+  if (!user) return;
+  const ringing = query(collection(db, "calls"),
+    where("to", "==", user.uid), where("status", "==", "ringing"));
+  stopIncoming = onSnapshot(ringing, (snapshot) => {
+    for (const d of snapshot.docs) {
+      const created = d.data({ serverTimestamps: "estimate" }).createdAt?.toMillis() || 0;
+      if (Date.now() - created < 60000) incoming(d.ref, d.data());
+    }
+  }, console.error);
+});
+
+$("logoutButton").onclick = () => { endCall(); signOut(auth); };
+window.addEventListener("pagehide", () => endCall());
+
+// keep the theme button last in the header
+header.lastChild.before(
+  makeButton("📞", "Audio call", () => startCall(false)),
+  makeButton("📹", "Video call", () => startCall(true)));
