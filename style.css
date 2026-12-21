@@ -63,3 +63,9 @@ body.in-chat .chat-area{display:flex}
 blockquote{border-left:3px solid var(--green);padding:2px 8px;margin-bottom:4px;font-size:13px;color:var(--muted)}
 .action-bar{align-items:center;gap:6px}
 .action-bar .icon-btn{font-size:16px}
+.call-screen{position:fixed;inset:0;z-index:20;background:#0b141a;color:#fff;display:flex;flex-direction:column;align-items:center;gap:12px;padding:20px}
+.call-screen .remote{flex:1;min-height:0;width:100%;object-fit:contain}
+.call-screen .local{position:absolute;right:16px;top:60px;width:110px;border-radius:10px}
+.call-screen div{display:flex;gap:16px}
+.call-btn{border:0;border-radius:24px;padding:12px 22px;background:#3b4a54;color:#fff}
+.call-btn.red{background:#e5484d}.call-btn.green{background:#00a884}
