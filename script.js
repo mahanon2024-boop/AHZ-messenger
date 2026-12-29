@@ -1,14 +1,13 @@
-const CDN = "https://" + "cdn.jsdelivr.net/npm/firebase@11.1.0";
-const { initializeApp } = await import(`${CDN}/firebase-app.js`);
+const CDN = "https://" + "esm.sh/firebase@11.1.0";
+const { initializeApp } = await import(`${CDN}/app`);
 const {
   getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
   signOut, onAuthStateChanged, updateProfile, sendPasswordResetEmail
-} = await import(`${CDN}/firebase-auth.js`);
+} = await import(`${CDN}/auth`);
 const {
   getFirestore, collection, doc, setDoc, getDoc, getDocs, onSnapshot, query, where,
   orderBy, limitToLast, serverTimestamp, writeBatch, updateDoc, increment, deleteDoc, deleteField, addDoc
-} = await import(`${CDN}/firebase-firestore.js`);
-
+} = await import(`${CDN}/firestore`)
 const firebaseConfig = {
   apiKey: "AIzaSyD6i4Y4VMtfaNPC2I7A7rMZ4sfzzvFjvRw",
   authDomain: "ahz-messenger." + "firebaseapp.com",
