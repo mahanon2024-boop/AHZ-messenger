@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#5b3df5">
+  <meta name="description" content="AHZ Messenger - Instant messaging, audio & video calls.">
+  <title>AHZ Messenger</title>
+  <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<main class="app-container">
+
+  <!-- Authentication -->
+  <section id="authContainer" class="auth-container">
+    <div class="auth-card">
+      <div class="brand-logo">AHZ</div>
+      <h1>AHZ Messenger</h1>
+      <p class="subtitle">Connect, chat, and call instantly.</p>
+
+      <div class="auth-tabs">
+        <button id="loginTab" class="tab active" type="button">Login</button>
+        <button id="signupTab" class="tab" type="button">Sign Up</button>
+      </div>
+
+      <form id="authForm">
+        <div id="nameGroup" class="form-group hidden">
+          <label for="displayName">Your Name</label>
+          <input id="displayName" type="text" maxlength="40" placeholder="Enter your full name">
+        </div>
+
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <input id="email" type="email" placeholder="Enter your email" autocomplete="email" required>
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input id="password" type="password" placeholder="Enter your password" autocomplete="current-password" required minlength="6">
+        </div>
+
+        <button id="authButton" class="primary-btn" type="submit">Login</button>
+        <p id="authMessage" class="status-message"></p>
+      </form>
+
+      <div class="auth-footer">
+        <span>Secure real-time communication</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Messenger -->
+  <section id="messengerApp" class="messenger hidden">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+
+      <!-- Brand Header -->
+      <div class="sidebar-header">
+        <div class="brand-area">
+          <div class="brand-logo small-logo">AHZ</div>
+          <div class="brand-text">
+            <h2>AHZ Messenger</h2>
+            <p class="online-label"><span class="online-dot"></span> Connected</p>
+          </div>
+        </div>
+        <button id="installAppBtn" class="install-btn hidden" type="button" title="Install App">📲 App</button>
+        <button id="logoutButton" class="logout-btn" type="button" title="Logout">Logout</button>
+      </div>
+
+      <!-- Conversation List (Top Priority) -->
+      <div class="chat-list-section">
+        <div class="conversation-heading">
+          <h3>Messages</h3>
+          <button id="openGroupModalBtn" class="mini-btn" type="button">+ New Group</button>
+        </div>
+        <div id="chatList" class="chat-list">
+          <p class="empty-note">No conversations yet.</p>
+        </div>
+      </div>
+
+      <!-- Find People by Email / Name / UID -->
+      <div class="new-chat">
+        <div class="section-heading">
+          <span class="section-icon">🔍</span>
+          <h3>Find People</h3>
+        </div>
+        <input id="recipientQuery" type="text" placeholder="Search by email, name, or UID" autocomplete="off">
+        <button id="startChatButton" class="primary-btn" type="button">+ Start Chat</button>
+        <div id="searchResults" class="search-results"></div>
+        <p id="chatStatus" class="status-message"></p>
+      </div>
+
+      <!-- My Profile & Photo -->
+      <div class="profile-box">
+        <div id="userAvatar" class="avatar profile-avatar" title="Click to change photo">A</div>
+        <input id="avatarInput" type="file" accept="image/*" hidden>
+        <div class="profile-info">
+          <strong id="userName">User</strong>
+          <p id="userBioText">Hey there! I am using AHZ Messenger.</p>
+        </div>
+      </div>
+
+      <!-- Profile Settings -->
+      <div class="profile-edit">
+        <h3>Profile Settings</h3>
+        <label for="profileNameInput">Display Name</label>
+        <input id="profileNameInput" type="text" maxlength="40" placeholder="Enter display name">
+        <label for="profileBioInput" style="margin-top:8px;display:block">About / Status</label>
+        <input id="profileBioInput" type="text" maxlength="80" placeholder="Your status bio...">
+        <button id="saveProfileButton" class="secondary-btn" type="button">Save Profile</button>
+        <p id="profileStatus" class="status-message"></p>
+      </div>
+
+      <!-- User UID -->
+      <div class="uid-box">
+        <div class="section-heading">
+          <span class="section-icon">🆔</span>
+          <strong>Your User ID</strong>
+        </div>
+        <div class="uid-row">
+          <span id="myUid">Loading...</span>
+          <button id="copyUidButton" type="button">Copy</button>
+        </div>
+      </div>
+
+      <!-- Monetization / Ad Slot -->
+      <div id="adBannerSlot" class="ad-slot">
+        <span class="ad-badge">Sponsored</span>
+        <!-- আপনার Monetag বা Adsterra ব্যানার স্ক্রিপ্ট এখানে বসাবেন -->
+        <p class="ad-placeholder">AHZ Messenger Pro · Ad Space</p>
+      </div>
+
+      <!-- Sidebar Footer -->
+      <div class="sidebar-footer">
+        <span class="footer-brand">AHZ Messenger</span>
+        <span>Stay connected.</span>
+      </div>
+
+    </aside>
+
+    <!-- Chat Area -->
+    <section class="chat-area">
+
+      <!-- Chat Header -->
+      <header class="chat-header">
+        <div id="chatAvatar" class="avatar chat-avatar">AHZ</div>
+        <div class="chat-header-info">
+          <h3 id="chatTitle">Welcome to AHZ Messenger</h3>
+          <p id="chatSubtitle">Select a conversation to start chatting.</p>
+        </div>
+        <div class="chat-header-brand">
+          <span class="online-dot"></span>
+          <span>AHZ</span>
+        </div>
+      </header>
+
+      <!-- Messages -->
+      <div id="messages" class="messages">
+        <div class="welcome-message">
+          <div class="welcome-icon">✉</div>
+          <h2>Welcome to AHZ Messenger!</h2>
+          <p>Search any friend by email or name to start chatting & calling.</p>
+          <span class="welcome-caption">Fast · Free · Real-time</span>
+        </div>
+      </div>
+
+      <!-- Message Input -->
+      <form id="messageForm" class="message-form">
+        <div class="message-input-wrapper">
+          <input id="messageInput" type="text" placeholder="Write a message..." maxlength="2000" autocomplete="off" disabled>
+        </div>
+        <button id="sendButton" type="submit" disabled aria-label="Send message">
+          <span>Send</span>
+          <span class="send-icon">➤</span>
+        </button>
+      </form>
+
+      <div class="chat-footer">
+        AHZ Messenger · Personal communication platform
+      </div>
+
+    </section>
+
+  </section>
+
+  <!-- Create Group Modal -->
+  <div id="groupModal" class="modal hidden">
+    <div class="modal-card">
+      <h3>Create New Group</h3>
+      <input id="groupNameInput" type="text" maxlength="40" placeholder="Enter Group Name (e.g. Friends)">
+      <p class="subtitle" style="margin:8px 0">Select members from your contacts:</p>
+      <div id="groupMembersList" class="group-members-list"></div>
+      <div class="modal-actions">
+        <button id="cancelGroupBtn" class="secondary-btn" type="button">Cancel</button>
+        <button id="createGroupBtn" class="primary-btn" type="button">Create Group</button>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<script type="module" src="script.js"></script>
+</body>
+</html>
