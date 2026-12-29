@@ -1,12 +1,12 @@
-import { initializeApp } from "https://gstatic.com";
+import { initializeApp } from "https://jsdelivr.net";
 import {
   getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
   signOut, onAuthStateChanged, updateProfile, sendPasswordResetEmail
-} from "https://gstatic.com";
+} from "https://jsdelivr.net";
 import {
   getFirestore, collection, doc, setDoc, getDoc, getDocs, onSnapshot, query, where,
   orderBy, limitToLast, serverTimestamp, writeBatch, updateDoc, increment, deleteDoc, deleteField, addDoc
-} from "https://gstatic.com";
+} from "https://jsdelivr.net";
 
 const firebaseConfig = {
   apiKey: "AIzaSyD6i4Y4VMtfaNPC2I7A7rMZ4sfzzvFjvRw",
