@@ -1,13 +1,13 @@
-const CDN = "https://" + "esm.sh/firebase@11.1.0";
-const { initializeApp } = await import(`${CDN}/app`);
-const {
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
+import {
   getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
   signOut, onAuthStateChanged, updateProfile, sendPasswordResetEmail
-} = await import(`${CDN}/auth`);
-const {
+} from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
+import {
   getFirestore, collection, doc, setDoc, getDoc, getDocs, onSnapshot, query, where,
   orderBy, limitToLast, serverTimestamp, writeBatch, updateDoc, increment, deleteDoc, deleteField, addDoc
-} = await import(`${CDN}/firestore`)
+} from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
+
 const firebaseConfig = {
   apiKey: "AIzaSyD6i4Y4VMtfaNPC2I7A7rMZ4sfzzvFjvRw",
   authDomain: "ahz-messenger." + "firebaseapp.com",
@@ -32,8 +32,12 @@ const initial = (name) => (name || "?").trim().charAt(0).toUpperCase();
 const status = (id, text) => { $(id).textContent = text; };
 
 function renderAvatar(el, name, photo) {
-  if (photo) el.innerHTML = `<img src="${photo}" alt="Avatar">`;
-  else el.textContent = initial(name);
+  if (photo) {
+    const img = document.createElement("img");
+    img.src = photo;
+    img.alt = "Avatar";
+    el.replaceChildren(img);
+  } else el.textContent = initial(name);
 }
 
 function errorText(error) {
@@ -222,7 +226,11 @@ $("startChatButton").onclick = async () => {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "search-user-btn";
-      btn.innerHTML = `<strong>${data.name}</strong><span>${data.email || ""}</span>`;
+      const strong = document.createElement("strong");
+      strong.textContent = data.name;
+      const span = document.createElement("span");
+      span.textContent = data.email || "";
+      btn.append(strong, span);
       btn.onclick = () => { $("recipientQuery").value = ""; box.replaceChildren(); startDirectChat(uid, data); };
       box.append(btn);
     }
@@ -259,7 +267,13 @@ $("openGroupModalBtn").onclick = () => {
     const name = c.names?.[otherId] || "User";
     const lbl = document.createElement("label");
     lbl.className = "member-check";
-    lbl.innerHTML = `<input type="checkbox" value="${otherId}" data-name="${name}"> <span>${name}</span>`;
+    const check = document.createElement("input");
+    check.type = "checkbox";
+    check.value = otherId;
+    check.dataset.name = name;
+    const label = document.createElement("span");
+    label.textContent = name;
+    lbl.append(check, " ", label);
     list.append(lbl);
   }
   $("groupModal").classList.remove("hidden");
@@ -655,7 +669,7 @@ document.querySelector(".sidebar-header").append(
   }));
 
 /* WebRTC Calls */
-const rtcConfig = { iceServers: [{ urls: "stun:google.com" }, { urls: "stun:google.com" }] };
+const rtcConfig = { iceServers: [{ urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] }] };
 let call = null, stopIncoming = null;
 const overlay = document.createElement("div");
 overlay.className = "call-screen hidden";
