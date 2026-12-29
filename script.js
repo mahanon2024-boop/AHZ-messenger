@@ -1,23 +1,23 @@
-import { initializeApp } from "https://jsdelivr.net";
-import {
+const CDN = "https://" + "cdn.jsdelivr.net/npm/firebase@11.1.0";
+const { initializeApp } = await import(`${CDN}/firebase-app.js`);
+const {
   getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
   signOut, onAuthStateChanged, updateProfile, sendPasswordResetEmail
-} from "https://jsdelivr.net";
-import {
+} = await import(`${CDN}/firebase-auth.js`);
+const {
   getFirestore, collection, doc, setDoc, getDoc, getDocs, onSnapshot, query, where,
   orderBy, limitToLast, serverTimestamp, writeBatch, updateDoc, increment, deleteDoc, deleteField, addDoc
-} from "https://jsdelivr.net";
+} = await import(`${CDN}/firebase-firestore.js`);
 
 const firebaseConfig = {
   apiKey: "AIzaSyD6i4Y4VMtfaNPC2I7A7rMZ4sfzzvFjvRw",
-  authDomain: "firebaseapp.com",
+  authDomain: "ahz-messenger." + "firebaseapp.com",
   projectId: "ahz-messenger",
   storageBucket: "ahz-messenger.firebasestorage.app",
   messagingSenderId: "928296226272",
   appId: "1:928296226272:web:4253926b837be04624af85",
   measurementId: "G-36LW2E10ZY"
 };
-
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
